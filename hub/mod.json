@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-14T23:27:00Z",
+  "mods": [
+    {
+      "id": "jade-keybind-manager",
+      "name": "Jade Keybind Manager",
+      "author": "Yiegall",
+      "description": "Gerenciador unificado para alterar atalhos de teclado de todos os mods BepInEx.",
+      "version": "1.0",
+      "github": "https://github.com/kevyncarlos/JadeKeybindManager",
+      "image": "https://raw.githubusercontent.com/kevyncarlos/JadeKeybindManager/v1.0/assets/card.png",
+      "cover": "https://raw.githubusercontent.com/kevyncarlos/JadeKeybindManager/v1.0/assets/cover.png",
+      "longDescription": "Gerenciador unificado de atalhos para mods do Project Jade. Lista todas as ConfigEntry<KeyCode> dos mods instalados, permite reconfigurar com 1 clique, restaurar para o padrao individualmente ou todos de uma vez, e mantem backup em %LOCALAPPDATA%\\JadeKeybindManager.",
+      "richDescription": "Gerenciador unificado de atalhos para mods do **Project Jade**.\n\nLista todas as `ConfigEntry<KeyCode>` dos mods instalados, permite **reconfigurar com 1 clique**, **restaurar para o padrao** (individual ou todos) e mantem backup em **%LOCALAPPDATA%\\JadeKeybindManager**.\n\nPressione **F1** para abrir ou fechar a janela.",
+      "changelog": [
+        "Primeira versao publica",
+        "Lista automatica de atalhos de todos os mods BepInEx",
+        "Botoes Padrao individual e Restaurar Todos",
+        "Backup persistente em %LOCALAPPDATA%\\JadeKeybindManager",
+        "Atalho F1 para abrir/fechar"
+      ],
+      "richChangelog": [
+        "**Primeira versao publica**",
+        "Lista automatica de atalhos de todos os mods BepInEx",
+        "Botoes **Padrao** individual e **Restaurar Todos**",
+        "Backup persistente em **%LOCALAPPDATA%\\JadeKeybindManager**",
+        "Atalho **F1** para abrir/fechar"
+      ],
+      "packageUrl": "https://raw.githubusercontent.com/kevyncarlos/JadeKeybindManager/v1.0/packages/JadeKeybindManager-1.0.zip",
+      "sha256": "dd80e6b7891056109bb29f1e371b902107a3184548fc8f2f2bba6887ac0ad05e",
+      "size": 6776,
+      "requires": ["bepinex-6"],
+      "gameMin": "0.60",
+      "gameMax": "0.64",
+      "versionFile": "BepInEx/config/jade-keybind-manager-version.txt",
+      "disableMarker": "BepInEx/config/jade-keybind-manager.disabled",
+      "dll": "BepInEx/plugins/JadeKeybindManager.dll",
+      "notes": "Build oficial 1.0"
+    }
+  ]
+}
