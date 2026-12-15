@@ -16,12 +16,14 @@ public class Plugin : BasePlugin
 {
     public const string PluginGuid = "com.tiohub.jadekeybindmanager";
     public const string PluginName = "JadeKeybindManager";
-    public const string PluginVersion = "1.0";
+    public const string PluginVersion = "1.1";
 
     public static ConfigEntry<KeyCode> ToggleKey { get; private set; }
+    internal static BepInEx.Logging.ManualLogSource Logger;
 
     public override void Load()
     {
+        Logger = Log;
         ToggleKey = Config.Bind("Atalhos", "AbrirFechar", KeyCode.F1, "Tecla para abrir/fechar o Gerenciador de Atalhos.");
         ClassInjector.RegisterTypeInIl2Cpp<KeybindOverlay>();
 
@@ -31,6 +33,7 @@ public class Plugin : BasePlugin
         go.AddComponent<KeybindOverlay>();
 
         new Harmony(PluginGuid).PatchAll(typeof(UiBlockHook));
+        new Harmony(PluginGuid).PatchAll(typeof(EscapeMenuHook));
         KeybindStore.LoadAndApply();
 
         Log.LogInfo($"{PluginName} v{PluginVersion} loaded! Press {ToggleKey.Value} to toggle.");
@@ -45,6 +48,61 @@ public static class UiBlockHook
     {
         if (__result || !KeybindOverlay.IsMouseOverWindow(pointer)) return;
         __result = true;
+    }
+}
+
+public static class EscapeMenuHook
+{
+    private static bool _injected;
+
+    [HarmonyPatch(typeof(JadeEscapeMenu), nameof(JadeEscapeMenu.Show))]
+    [HarmonyPostfix]
+    public static void OnShow(JadeEscapeMenu __instance, bool showMenu, bool showSettings)
+    {
+        if (!showMenu || _injected || __instance == null || __instance.openSettings == null || __instance.exit == null) return;
+        _injected = true;
+
+        var parent = __instance.openSettings.transform.parent;
+        var vlg = parent.GetComponent<UnityEngine.UI.VerticalLayoutGroup>();
+        if (vlg != null) vlg.enabled = false;
+        var csf = parent.GetComponent<UnityEngine.UI.ContentSizeFitter>();
+        if (csf != null) csf.enabled = false;
+
+        var clone = UnityEngine.Object.Instantiate(__instance.openSettings.gameObject, parent);
+        clone.name = "ModKeybindsButton";
+        clone.transform.SetSiblingIndex(__instance.exit.transform.GetSiblingIndex());
+
+        var tmp = clone.GetComponentInChildren<TMPro.TMP_Text>(true);
+        if (tmp != null) tmp.text = "ATALHOS DE MOD";
+
+        var rts = new[]
+        {
+            __instance.resume?.GetComponent<RectTransform>(),
+            __instance.characterSelection?.GetComponent<RectTransform>(),
+            __instance.openSettings.GetComponent<RectTransform>(),
+            clone.GetComponent<RectTransform>(),
+            __instance.exit.GetComponent<RectTransform>()
+        };
+        float[] ys = { 70f, 35f, 0f, -35f, -70f };
+        for (int i = 0; i < rts.Length; i++)
+        {
+            if (rts[i] != null)
+            {
+                rts[i].sizeDelta = new Vector2(rts[i].sizeDelta.x, 32f);
+                rts[i].anchoredPosition = new Vector2(rts[i].anchoredPosition.x, ys[i]);
+            }
+        }
+
+        var btn = clone.GetComponent<UnityEngine.UI.Button>();
+        if (btn != null)
+        {
+            btn.onClick = new UnityEngine.UI.Button.ButtonClickedEvent();
+            btn.onClick.AddListener((Action)(() =>
+            {
+                __instance.Close();
+                KeybindOverlay.OpenFromMenu();
+            }));
+        }
     }
 }
 
@@ -133,6 +191,7 @@ public class KeybindOverlay : MonoBehaviour
 {
     public KeybindOverlay(IntPtr ptr) : base(ptr) { }
 
+    private static KeybindOverlay _instance;
     private static bool _visibleStatic = false;
     private static Rect _windowRectStatic = new(360, 140, 420, 340);
     private bool _visible = false;
@@ -141,6 +200,16 @@ public class KeybindOverlay : MonoBehaviour
     private Vector2 _scrollPos;
     private readonly List<KeybindItem> _items = new();
     private int _listeningIndex = -1;
+
+    private void Awake() => _instance = this;
+
+    public static void OpenFromMenu()
+    {
+        if (_instance == null) return;
+        _instance._visible = true;
+        _instance._listeningIndex = -1;
+        _instance.RefreshKeybinds();
+    }
 
     public static bool IsMouseOverWindow(Vector2 screenPointer)
     {
